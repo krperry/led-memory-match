@@ -14,6 +14,10 @@ other, and playing by ear is not an easier game.
    have the same sound, and press Enter.
 4. O repeats the open panel, B tells which panels are lit, and S the score.
 
+Words may be easier to remember than sounds. In Options, set Sounds or words
+to words: your screen reader then says bird in place of the sound of a bird.
+With sounds and words you get both.
+
 F1 tells you what to do at any time.
 
 ## The sounds

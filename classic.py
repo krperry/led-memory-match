@@ -23,7 +23,7 @@ class PairMatch(Pairs):
         hides = deal(dice, 32, list(range(SOUNDS)))
         super().__init__(PLACES, hides, ("Red", "Green"),
                          None if two else GREEN, seed, level, pace,
-                         close=1.2)
+                         close=pace)
         self.kind = kind
         self.state = READY
         if not two:

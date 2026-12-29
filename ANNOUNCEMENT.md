@@ -9,7 +9,7 @@ There are also boards with shapes and cards, and a new puzzle each day.
 It has:
 
 - The four games of the black pyramid of 1984
-- Eight sounds that are easy to tell apart
+- Eight sounds that are easy to tell apart, or words in their place
 - Boards of 16, 24 or 36 panels with shapes, cards or sounds
 - Alone, against the computer, with a friend, or together with the computer
 - A new puzzle each day

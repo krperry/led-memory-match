@@ -2,11 +2,12 @@
 import shell
 import tables
 from gamemenu import DRILLS, EXTENDED, ORIGINAL, choices
-from handheld import KINDS, NAMED, SKILL, TWO, PlayPairMatch
+from handheld import (KINDS, SKILL, TELL, TELL_OPTION, TWO,
+                      PlayPairMatch)
 from picture import Board
 from players import (LEVEL, LEVEL_OPTION, PACE, PACE_OPTION, PlayApp, pages,
                      topics)
-from shell import ON_OFF, VOLUMES
+from shell import VOLUMES
 
 MEMORY = tables.PlayMemory
 
@@ -29,12 +30,12 @@ class App(PlayApp):
              EXTENDED: ("Memory", "Time challenge", "Together",
                         "Daily puzzle")}
     GAME_OPTIONS = {
-        ORIGINAL: [TWO, SKILL, NAMED],
-        EXTENDED: [*tables.OPTIONS, LEVEL, PACE, NAMED, DRILLS]}
+        ORIGINAL: [TWO, SKILL, TELL],
+        EXTENDED: [*tables.OPTIONS, LEVEL, PACE, TELL, DRILLS]}
     OPTIONS = {
         **choices(GAMES), **LEVEL_OPTION, **PACE_OPTION, **tables.OPTIONS,
         TWO: (("1", "2"), "1"), SKILL: (("1", "2", "3"), "1"),
-        NAMED: (ON_OFF, "off"),
+        **TELL_OPTION,
         "Game volume": (VOLUMES, "80"), "Key volume": (VOLUMES, "60")}
     PAGES = pages(PLAYS, ("Hear them first",))
     TEXTS = {

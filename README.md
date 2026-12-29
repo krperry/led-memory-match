@@ -51,8 +51,11 @@ two by two panels wins, but no other panel of your colour may be beside it.
 Without a winner, most panels win.
 
 On your turn, W tells where you are, O the open panel with its sound, B the
-lit panels, and S the score. In the options the sounds can have names, for
-players who cannot hear them.
+lit panels, and S the score.
+
+Would you like words better? The option Sounds or words lets each panel say a
+word, such as bird, in place of its sound or after it. The word is in the
+picture too.
 
 | Key | What it does |
 |---|---|
@@ -97,8 +100,8 @@ Options:
 - **People:** 1; 2. At first 1. In the original: 1 plays against the machine.
 - **Skill level:** 1; 2; 3. At first 1. In the original: how well the machine
   remembers, from 1 to 3.
-- **Names of the sounds:** on or off. At first off. Each sound is also named,
-  for example bird. For players who cannot hear the sounds.
+- **Sounds or words:** sounds; words; sounds and words. At first sounds. With
+  words, a panel says bird in place of the sound of a bird.
 
 ### The extended games
 
@@ -121,8 +124,8 @@ Options:
   computer remembers.
 - **Computer speed:** slow; regular; fast. At first regular. How long the
   computer waits.
-- **Names of the sounds:** on or off. At first off. Each sound is also named,
-  for example bird. For players who cannot hear the sounds.
+- **Sounds or words:** sounds; words; sounds and words. At first sounds. With
+  words, a panel says bird in place of the sound of a bird.
 - **Practice:** Hear them first.
 
 ## How to play the extended games
@@ -136,8 +139,8 @@ letter for the column and a number for the row. What is behind it is told only
 when it is open.
 
 Behind the panels can be shapes, cards or sounds. Two cards of the same rank
-and colour are a pair. With sounds, listen: in the bigger boards a sound can
-be there four times.
+and colour are a pair. In the bigger boards a sound can be there four times.
+The option Sounds or words turns the sounds into words, such as bird.
 
 Alone you try to need few moves. With two players, a pair brings a point and
 another turn. Most pairs win.

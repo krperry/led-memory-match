@@ -7,7 +7,9 @@ from players import ACT, OVER, Play
 from shell import plural
 from sounds import NAMES
 
-TWO, SKILL, NAMED = "People", "Skill level", "Names of the sounds"
+TWO, SKILL, TELL = "People", "Skill level", "Sounds or words"
+SOUND, WORD, BOTH = "sounds", "words", "sounds and words"
+TELL_OPTION = {TELL: ((SOUND, WORD, BOTH), SOUND)}
 
 
 def place_name(place) -> str:
@@ -74,24 +76,41 @@ class PlayPanels(Play):
         return max(p[1] for p in self.game.places) + 1
 
     # ---- what happened ---------------------------------------------------
+    @property
+    def hears(self) -> bool:
+        """Do the panels play sounds? Or are there only words or pictures?"""
+        return self.SOUNDS and self.app.chosen.get(TELL) != WORD
+
+    @property
+    def names_shown(self) -> bool:
+        """Is each sound also a word, spoken and in the picture?"""
+        return self.SOUNDS and self.app.chosen.get(TELL, SOUND) != SOUND
+
     def face(self, place) -> str:
         """What an open panel shows, in words. Empty: listen."""
-        what = self.game.hides[place]
-        return NAMES[what] if self.app.chosen.get(NAMED) == "on" else ""
+        return NAMES[self.game.hides[place]] if self.names_shown else ""
 
     def panel_sound(self, place, what):
-        self.app.play("arcade", "panel", what)
-        self.after = 0.6
+        if self.hears:
+            self.app.play("arcade", "panel", what)
+            self.after = 0.6
+        else:
+            self.app.play("arcade", "turn_over")
+            self.after = 0.12
 
     def on_open(self, seat, place, what):
         self.panel_sound(place, what)
         face = self.face(place)
         if seat == self.game.computer:
-            self.tell_now(f"{place_name(place)}{', ' * bool(face)}{face}.")
+            self.tell_now(self.place_and_face(place))
         elif face:
             self.note(f"{face[:1].upper()}{face[1:]}.", log=False)
-        self.log.append(f"{self.who(seat)} opened {place_name(place)}"
-                        f"{', ' * bool(face)}{face}.")
+        self.log.append(f"{self.who(seat)} opened "
+                        f"{self.place_and_face(place)}")
+
+    def place_and_face(self, place) -> str:
+        face = self.face(place)
+        return f"{place_name(place)}{', ' * bool(face)}{face}."
 
     def tell_now(self, text):
         """The computer's panels are told while it plays."""
@@ -158,10 +177,9 @@ class PlayPanels(Play):
 
     def open_text(self):
         g = self.game
-        if g.open and self.SOUNDS:       # hear the last one again
+        if g.open and self.hears:       # hear the last one again
             self.app.play("arcade", "panel", g.hides[g.open[-1]])
-        return " ".join(f"{place_name(p)}{', ' if self.face(p) else ''}"
-                        f"{self.face(p)}." for p in g.open) or \
+        return " ".join(map(self.place_and_face, g.open)) or \
             "No panel is open."
 
     def board_text(self):
@@ -213,13 +231,16 @@ class PlayPairMatch(PlayPanels):
         "first square of two by two panels wins, but no other panel of your "
         "colour may be beside it. Without a winner, most panels win.",
         "On your turn, W tells where you are, O the open panel with its "
-        "sound, B the lit panels, and S the score. In the options the "
-        "sounds can have names, for players who cannot hear them."]
+        "sound, B the lit panels, and S the score.",
+        "Would you like words better? The option Sounds or words lets each "
+        "panel say a word, such as bird, in place of its sound or after it. "
+        "The word is in the picture too."]
     KEYS = [*PlayPanels.KEYS, ("G", "Green begins, with two people")]
 
     def setup(self, kind=MATCHING):
         self.game = PairMatch(kind, self.app.chosen[TWO] == "2", self.seed,
-                              int(self.app.chosen[SKILL]) - 1)
+                              int(self.app.chosen[SKILL]) - 1,
+                              2.2 if self.names_shown else 1.2)
         self.cursors = [(5, 2), (0, 3)]
         if self.game.computer is None:
             self.RECORD = ""
@@ -254,8 +275,8 @@ class PlayPairMatch(PlayPanels):
             self.note(text, log=False)
         else:
             self.game.wait += 1.0
-            self.app.announce(self.after, f"{place_name(pair[1])}. A pair "
-                              "for the machine.", needed=True)
+            self.app.announce(self.after, self.place_and_face(pair[1])
+                              + " A pair for the machine.", needed=True)
 
     def on_miss(self, seat):
         self.log.append("No pair.")
@@ -314,7 +335,8 @@ class PlayPairMatch(PlayPanels):
         g = self.game
         panel.pyramid(surface, g, self.at if g.human_turn else None,
                       pygame.time.get_ticks() // 350 % 2 == 0,
-                      g.kind)
+                      g.kind, {p: self.face(p) for p in g.open}
+                      if self.names_shown else {})
 
     @classmethod
     def learn_items(cls):

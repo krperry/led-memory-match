@@ -6,7 +6,7 @@ from tablesounds import (bell, fall_off, intro_beeps, join, mix, noise,
                          pulse, silence, slide)
 
 NAMES = ("bird", "engine", "doorbell", "siren", "frog", "clock", "drum",
-         "falling whistle")
+         "whistle")
 
 
 def panel(number: int = 0) -> np.ndarray:

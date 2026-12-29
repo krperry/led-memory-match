@@ -5,7 +5,7 @@ import random
 from cards import Card
 from game import PICK, SHOW, Pairs, deal, grid
 from handheld import PlayPanels, place_name
-from picture import SHAPES
+from picture import SHAPES, Word
 from players import OVER
 from shell import plural
 from sounds import NAMES
@@ -33,8 +33,9 @@ class PlayMemory(PlayPanels):
         "place: a letter for the column and a number for the row. What is "
         "behind it is told only when it is open.",
         "Behind the panels can be shapes, cards or sounds. Two cards of the "
-        "same rank and colour are a pair. With sounds, listen: in the bigger "
-        "boards a sound can be there four times.",
+        "same rank and colour are a pair. In the bigger boards "
+        "a sound can be there four times. The option Sounds or words turns "
+        "the sounds into words, such as bird.",
         "Alone you try to need few moves. With two players, a pair brings a "
         "point and another turn. Most pairs win.",
         "Time challenge: find all pairs in two minutes. The time starts "
@@ -131,14 +132,14 @@ class PlayMemory(PlayPanels):
         self.log.append(text)
         if seat == self.game.computer and self.game.state != OVER:
             self.game.wait += 1.0
-            self.app.announce(self.after, f"{place_name(pair[1])}, "
-                              f"{self.face(pair[1])}. {text}", needed=True)
+            self.app.announce(self.after, f"{self.place_and_face(pair[1])} "
+                              f"{text}", needed=True)
         else:
             self.note(text, log=False)
 
     def on_miss(self, seat):
         self.log.append("No pair.")
-        if not self.SOUNDS:              # those sounds should be heard
+        if not self.hears:               # those sounds should be heard
             self.app.play("keys", "miss")
         if seat == self.game.computer:
             return
@@ -242,7 +243,9 @@ class PlayMemory(PlayPanels):
         for place in (*g.open, *g.owner):
             what = g.hides[place]
             faces[place] = (self.faces[place] if self.kind == "cards" else
-                            what if self.kind == "shapes" else what + 1)
+                            what if self.kind == "shapes" else
+                            Word(NAMES[what]) if self.names_shown else
+                            what + 1)
         panel.board(surface, g, faces, self.at
                     if g.state in (PICK, SHOW) else None)
 

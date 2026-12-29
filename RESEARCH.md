@@ -44,7 +44,7 @@ Read in December 2026:
   One setting turns them off.
 - The place of each panel in speech
 - The keys that ask questions
-- Names for the sounds, if you turn them on
+- Words in place of the sounds, or after them, if you choose them
 
 ## Where everything here comes from
 

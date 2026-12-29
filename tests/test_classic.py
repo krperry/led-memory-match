@@ -10,6 +10,7 @@ from classic import (BRIDGE, CORNERS, GREEN, MATCHING, PLACES, READY, RED,
 from game import PICK, SHOW
 from handheld import KINDS
 from players import OVER
+from sounds import NAMES
 
 
 def ready(kind=MATCHING, red=(), green=(), two=True):
@@ -166,19 +167,42 @@ def test_the_cursor_and_the_corners(app):
     assert app.spoken[-1].startswith("A 2")
 
 
-def test_sounds_have_no_names_unless_you_want(app):
-    names = ("bird", "engine", "doorbell", "siren", "frog", "clock", "drum",
-             "whistle")
-    for named in ("off", "on"):
-        app.set_option("Names of the sounds", named)
-        app.spoken.clear()
-        app.start_play("Pair Matching", 3)
-        wait(app)
-        app.key(pygame.K_RETURN)
-        wait(app)
-        app.key(pygame.K_o)
-        told = " ".join(app.spoken).lower()
-        assert any(n in told for n in names) == (named == "on")
+@pytest.mark.parametrize("tell", ("sounds", "words", "sounds and words"))
+@pytest.mark.parametrize("line", ("Pair Matching", "Memory"))
+def test_sounds_or_words(app, line, tell):
+    app.set_option("Behind the panels", "sounds")
+    app.set_option("Sounds or words", tell)
+    app.start_play(line, 3)
+    wait(app)
+    app.spoken.clear()
+    app.played.clear()
+    place = next(p for p in app.game.places if p not in app.game.owner)
+    app.now.cursors[app.now.hand] = place
+    app.key(pygame.K_RETURN)
+    wait(app)
+    app.key(pygame.K_o)
+    app.draw()
+    word = NAMES[app.game.hides[place]]
+    assert (word in " ".join(app.spoken).lower()) == (tell != "sounds")
+    assert any(e[1] == "panel" for e in app.played) == (tell != "words")
+
+
+def test_the_words_of_the_machine_are_not_cut_off(app):
+    """Each word goes to the screen reader, and has time to be spoken."""
+    app.set_option("Sounds or words", "words")
+    app.start_play("Pair Matching", 3)
+    said = []                            # when, and what
+    app.speaker = lambda text, interrupt=True: said.append(
+        (app.game.ticks / 100, text))
+    while app.game.state != PICK or not app.game.human_turn:
+        run_for(app, 0.05, 0.05)
+    run_for(app, 1, 0.05)
+    opened = [(when, text) for when, text in said
+              if any(word in text for word in NAMES)]
+    assert len(opened) >= 2
+    for (when, text), (later, _) in zip(said, said[1:]):
+        if any(word in text for word in NAMES):
+            assert later - when > 1.5, text
 
 
 def test_two_people(app):

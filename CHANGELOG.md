@@ -9,7 +9,7 @@ The first version. The automatic tests pass, but blind players have not tested
 it yet, and their reports are very welcome.
 
 - The four games of the black pyramid of 1984
-- Eight sounds that are easy to tell apart
+- Eight sounds that are easy to tell apart, or words in their place
 - Boards of 16, 24 or 36 panels with shapes, cards or sounds
 - Alone, against the computer, with a friend, or together with the computer
 - A new puzzle each day

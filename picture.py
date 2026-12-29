@@ -61,11 +61,15 @@ SHAPES = {
              round_(r=.2, dy=.75)]}
 
 
+class Word(str):
+    """A panel that shows a word, and not the shape with this name."""
+
+
 class Board(CardPanel):
     CASE, TRIM = (36, 28, 66), (170, 150, 240)
 
     # ---- the original ----------------------------------------------------
-    def pyramid(self, surface, game, cursor, blink, kind) -> None:
+    def pyramid(self, surface, game, cursor, blink, kind, words) -> None:
         """A black pyramid from above, with the screen deep in its middle.
         The green player sits at the top and the red one at the bottom.
         """
@@ -108,6 +112,11 @@ class Board(CardPanel):
                 mine = RED if game.actor == classic.RED else GREEN
                 pygame.draw.rect(surface, YELLOW if self.contrast else mine,
                                  (x - 25, y - 25, 50, 50), 4)
+        for i, (place, word) in enumerate(words.items()):
+            self.text(surface, f"{'ABCDEF'[place[1]]} {place[0] + 1}",
+                      (1030, 320 + i * 110), 24)
+            self.text(surface, word, (1030, 358 + i * 110), 38, self.lit(
+                RED if game.actor == classic.RED else GREEN))
         if game.state != classic.READY:  # the bars show whose turn it is
             red = game.actor == classic.RED
             for i in range(6):
@@ -173,7 +182,9 @@ class Board(CardPanel):
     def face(self, surface, what, box, gone) -> None:
         color = (70, 74, 90) if gone else self.lit(
             WHITE if self.contrast else CYAN)
-        if isinstance(what, str):
+        if isinstance(what, Word):
+            self.text(surface, what, box.center, box.w // 5, color)
+        elif isinstance(what, str):
             self.shape(surface, what, box.center, box.w * 32 // 100, color)
         elif isinstance(what, int):      # a sound has a note as its sign
             if not gone:
