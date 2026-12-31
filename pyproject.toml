@@ -1,6 +1,6 @@
 [project]
 name = "led-memory-match"
-version = "1.0.0"
+version = "1.1.0"
 description = "Find the matching sounds like on a black pyramid of 1984, and pairs of shapes and cards, for blind and sighted players"
 license = "MIT"
 requires-python = ">=3.10"
